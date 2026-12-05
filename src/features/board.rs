@@ -104,12 +104,12 @@ impl Board {
         self.bottom_legal_position(current) == 0
     }
 
-    pub fn clear_rows_and_shift(&mut self, rows: &[i32]) -> Vec<Entity> {
+    pub fn clear_rows_and_shift(&mut self, row_indexes: &[i32]) -> Vec<Entity> {
         let mut entities: Vec<Entity> = Vec::new();
 
-        for y in rows {
-            for x in 0..BOARD_WIDTH {
-                if let Some(entity) = self.remove(ivec2(x, *y)) {
+        for row_index in row_indexes {
+            for column_index in 0..BOARD_WIDTH {
+                if let Some(entity) = self.remove(ivec2(column_index, *row_index)) {
                     entities.push(entity);
                 }
             }
@@ -117,15 +117,15 @@ impl Board {
 
         let mut cleared_rows_count = 0;
 
-        for y in 0..BOARD_HEIGHT {
-            if rows.contains(&y) {
+        for row_index in 0..BOARD_HEIGHT {
+            if row_indexes.contains(&row_index) {
                 cleared_rows_count += 1;
                 continue;
             }
 
-            for x in 0..BOARD_WIDTH {
-                if let Some(entity) = self.remove(ivec2(x, y)) {
-                    self.set(ivec2(x, y - cleared_rows_count), entity);
+            for column_index in 0..BOARD_WIDTH {
+                if let Some(entity) = self.remove(ivec2(column_index, row_index)) {
+                    self.set(ivec2(column_index, row_index - cleared_rows_count), entity);
                 }
             }
         }

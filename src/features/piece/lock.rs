@@ -56,14 +56,14 @@ pub fn resolve_state_after_lock(
     mut lock_timer: ResMut<LockTimer>,
 ) {
     lock_timer.reset();
-    let full_y_index = board.full_rows();
+    let full_row_index = board.full_rows();
 
-    if full_y_index.is_empty() {
+    if full_row_index.is_empty() {
         play_state.set(PlayState::Spawning);
     } else {
         commands.insert_resource(Clearing {
             timer: Timer::from_seconds(0.3, TimerMode::Once),
-            y_indexes: full_y_index,
+            row_indexes: full_row_index,
         });
         play_state.set(PlayState::Clearing);
     }
