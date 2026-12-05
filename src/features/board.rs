@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
 use crate::global::{
-    components::ActiveBlock,
+    components::Position,
     constants::{BOARD_HEIGHT, BOARD_WIDTH},
     util,
 };
@@ -17,7 +17,7 @@ impl Plugin for BoardPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Board>().add_systems(
             Update,
-            sync_blocks_to_transform.run_if(resource_changed::<Board>),
+            sync_blocks_to_position.run_if(resource_changed::<Board>),
         );
     }
 }
@@ -151,13 +151,10 @@ impl Board {
     }
 }
 
-fn sync_blocks_to_transform(
-    board: Res<Board>,
-    mut query: Query<&mut Transform, Without<ActiveBlock>>,
-) {
-    for (position, entity) in board.occupied_blocks() {
-        if let Ok(mut transform) = query.get_mut(entity) {
-            transform.translation = util::translate_position_to_grid(position);
+fn sync_blocks_to_position(board: Res<Board>, mut query: Query<&mut Position>) {
+    for (target, entity) in board.occupied_blocks() {
+        if let Ok(mut position) = query.get_mut(entity) {
+            **position = target;
         }
     }
 }

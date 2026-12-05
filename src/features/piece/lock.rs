@@ -5,10 +5,7 @@ use crate::{
         board::Board,
         piece::{active::ActivePiece, clear::Clearing},
     },
-    global::{
-        components::{ActiveBlock, Position},
-        states::PlayState,
-    },
+    global::{components::ActiveBlock, states::PlayState},
 };
 
 #[derive(Message)]
@@ -19,14 +16,14 @@ pub struct LockTimer(pub Timer);
 
 pub fn lock_active_piece_on_bottom_collision(
     mut commands: Commands,
-    active_piece_query: Populated<(&Position, Entity), With<ActiveBlock>>,
-    active_piece_state: Res<ActivePiece>,
+    active_piece_query: Populated<Entity, With<ActiveBlock>>,
+    active_piece: Res<ActivePiece>,
     mut board: ResMut<Board>,
     mut piece_locked_message: MessageWriter<PieceLocked>,
     time: Res<Time>,
     mut lock_timer: ResMut<LockTimer>,
 ) {
-    let piece_positions: Vec<IVec2> = active_piece_state.positions();
+    let piece_positions: Vec<IVec2> = active_piece.positions();
 
     if !board.is_at_bottom(&piece_positions) {
         lock_timer.reset();
@@ -36,16 +33,15 @@ pub fn lock_active_piece_on_bottom_collision(
     lock_timer.tick(time.delta());
 
     if lock_timer.is_finished() {
-        let piece: Vec<(IVec2, Entity)> = active_piece_query
-            .iter()
-            .map(|(position, entity)| (position.0, entity))
+        let piece: Vec<(IVec2, Entity)> = piece_positions
+            .into_iter()
+            .zip(active_piece_query.iter())
             .collect();
 
         let result = board.try_set_piece(&piece);
         assert!(result, "Locking a piece shouldn't fail after check.");
 
-        for (_, entity) in active_piece_query.iter() {
-            commands.entity(entity).remove::<Position>();
+        for entity in &active_piece_query {
             commands.entity(entity).remove::<ActiveBlock>();
         }
 

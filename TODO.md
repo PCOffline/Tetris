@@ -79,7 +79,7 @@
 - [x] Make `Board` the owner of landed blocks
 - [x] Keep the active piece's state internal
 - [x] Split the piece logic into modules
-- [ ] Replace `Position` components with state held by the active piece and `Board`
+- [x] Use `Position` only for drawing
 - [ ] Review which module owns each system and resource
 - [ ] Make invalid board and piece states impossible through types
 - [ ] Clean up startup and debug configuration
