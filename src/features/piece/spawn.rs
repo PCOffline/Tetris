@@ -10,18 +10,25 @@ use crate::{
 use bevy::prelude::*;
 use rand::seq::IndexedRandom;
 
-pub fn spawn_piece(commands: &mut Commands, piece: &ActivePiece) {
+pub fn spawn_piece(commands: &mut Commands, piece: &ActivePiece) -> Vec<Entity> {
     let block_size = Vec2::splat(1.0 - PADDING_SIZE);
 
+    let mut entity_ids: Vec<Entity> = Vec::with_capacity(4);
+
     for pos in &piece.positions() {
-        commands.spawn((
-            Block,
-            Transform::from_translation(util::translate_position_to_grid(*pos)),
-            Position(*pos),
-            Sprite::from_color(piece.color(), block_size), // Add some padding for visual separation
-            ActiveBlock,
-        ));
+        entity_ids.push(
+            commands
+                .spawn((
+                    Block,
+                    Transform::from_translation(util::translate_position_to_grid(*pos)),
+                    Position(*pos),
+                    Sprite::from_color(piece.color(), block_size), // Add some padding for visual separation
+                ))
+                .id(),
+        );
     }
+
+    entity_ids
 }
 
 pub fn spawn_next_piece(
@@ -37,7 +44,10 @@ pub fn spawn_next_piece(
     let active_piece = ActivePiece::new(*tetromino);
 
     if board.can_occupy(&active_piece.positions()) {
-        spawn_piece(&mut commands, &active_piece);
+        for entity in spawn_piece(&mut commands, &active_piece) {
+            commands.entity(entity).insert(ActiveBlock);
+        }
+
         play_state.set(PlayState::Falling);
         commands.insert_resource(active_piece);
     } else {

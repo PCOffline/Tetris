@@ -25,7 +25,7 @@
 - [x] Detect full rows
 - [x] Remove full rows from board
 - [x] Line clear animation
-- [ ] Shift rows down after clearing
+- [x] Shift rows down after clearing
 - [ ] Score system
 - [ ] Level system
 - [ ] Speed scaling
@@ -92,9 +92,9 @@
 - [x] Run conditions
 - [ ] Deferred `Commands`
 - [ ] Messages vs states
-- [ ] Change detection
+- [x] Change detection
 - [x] Marker components
 - [x] Module privacy and invariants
 - [ ] Plugin design
-- [ ] Rust naming conventions
+- [x] Rust naming conventions
 - [ ] Unit testing game logic
