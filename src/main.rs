@@ -1,10 +1,10 @@
 use bevy::{camera::ScalingMode, prelude::*};
 
 use crate::features::board::BoardPlugin;
-use crate::features::debug::{DebugMode, DebugPlugin};
-use crate::features::ghost::GhostPlugin;
+// use crate::features::debug::{DebugMode, DebugPlugin};
 use crate::features::input::InputPlugin;
 use crate::features::piece::PiecePlugin;
+// use crate::features::piece::ghost::GhostPlugin;
 use crate::global::components::Position;
 use crate::global::constants::{BOARD_HEIGHT, BOARD_WIDTH};
 use crate::global::states::{GameState, IsPaused, PlayState};
@@ -21,7 +21,6 @@ fn main() {
             PiecePlugin,
             BoardPlugin,
             InputPlugin,
-            GhostPlugin,
         ))
         .add_systems(Startup, (setup_camera, draw_borders))
         .add_systems(Update, sync_position_to_transform)
@@ -59,7 +58,7 @@ fn draw_borders(
 }
 
 fn sync_position_to_transform(mut query: Query<(&Position, &mut Transform)>) {
-    for (position, mut transform) in query.iter_mut() {
+    for (position, mut transform) in &mut query {
         transform.translation = util::translate_position_to_grid(**position);
     }
 }

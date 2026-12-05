@@ -1,68 +1,92 @@
 use bevy::prelude::*;
 
-use crate::global::{constants::*, util};
+use crate::global::{
+    components::ActiveBlock,
+    constants::{BOARD_HEIGHT, BOARD_WIDTH},
+    util,
+};
 
 #[derive(Resource)]
 pub struct Board {
-    cells: [[Option<Entity>; BOARD_HEIGHT]; BOARD_WIDTH],
+    cells: [[Option<Entity>; BOARD_HEIGHT as usize]; BOARD_WIDTH as usize],
 }
 
 pub struct BoardPlugin;
 
 impl Plugin for BoardPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Board>();
+        app.init_resource::<Board>().add_systems(
+            Update,
+            sync_blocks_to_transform.run_if(resource_changed::<Board>),
+        );
     }
 }
 
 impl Default for Board {
     fn default() -> Self {
         Self {
-            cells: [[None; BOARD_HEIGHT]; BOARD_WIDTH],
+            cells: [[None; BOARD_HEIGHT as usize]; BOARD_WIDTH as usize],
         }
     }
 }
 
 impl Board {
-    pub fn in_bounds(&self, pos: &IVec2) -> bool {
-        pos.x >= 0 && pos.x < BOARD_WIDTH as i32 && pos.y >= 0 && pos.y < BOARD_HEIGHT as i32
+    pub fn in_bounds(pos: IVec2) -> bool {
+        pos.x >= 0 && pos.x < BOARD_WIDTH && pos.y >= 0 && pos.y < BOARD_HEIGHT
     }
 
-    pub fn is_occupied(&self, pos: &IVec2) -> bool {
-        self.in_bounds(pos) && self.get(*pos).is_some()
+    pub fn is_occupied(&self, pos: IVec2) -> bool {
+        Self::in_bounds(pos) && self.get(pos).is_some()
     }
 
-    pub fn set(&mut self, pos: IVec2, entity: Entity) {
-        if !self.in_bounds(&pos) {
+    fn set(&mut self, pos: IVec2, entity: Entity) {
+        if !Self::in_bounds(pos) {
             return;
         }
 
         self.cells[pos.x as usize][pos.y as usize] = Some(entity);
     }
 
-    pub fn remove(&mut self, pos: IVec2) {
-        if !self.in_bounds(&pos) {
-            return;
+    fn remove(&mut self, pos: IVec2) -> Option<Entity> {
+        if !Self::in_bounds(pos) {
+            return None;
         }
 
-        self.cells[pos.x as usize][pos.y as usize] = None;
+        self.cells[pos.x as usize][pos.y as usize].take()
     }
 
     pub fn get(&self, pos: IVec2) -> Option<Entity> {
-        if !self.in_bounds(&pos) {
+        if !Self::in_bounds(pos) {
             return None;
         }
 
         self.cells[pos.x as usize][pos.y as usize]
     }
 
+    #[must_use = "must handle result"]
+    pub fn try_set_piece(&mut self, proposed: &[(IVec2, Entity)]) -> bool {
+        debug_assert_eq!(proposed.len(), 4, "a piece must always consist of 4 blocks");
+
+        let positions: Vec<IVec2> = proposed.iter().map(|(position, _)| *position).collect();
+
+        if self.can_occupy(&positions) {
+            for (position, entity) in proposed {
+                self.set(*position, *entity);
+            }
+
+            return true;
+        }
+
+        false
+    }
+
     pub fn can_occupy(&self, proposed: &[IVec2]) -> bool {
         proposed.iter().all(|proposed_position| {
-            self.in_bounds(proposed_position) && !self.is_occupied(proposed_position)
+            Self::in_bounds(*proposed_position) && !self.is_occupied(*proposed_position)
         })
     }
 
-    pub fn get_bottom_legal_position(&self, current: &[IVec2]) -> i32 {
+    pub fn bottom_legal_position(&self, current: &[IVec2]) -> i32 {
         let mut delta = 0;
 
         loop {
@@ -73,6 +97,67 @@ impl Board {
             }
 
             delta += 1;
+        }
+    }
+
+    pub fn is_at_bottom(&self, current: &[IVec2]) -> bool {
+        self.bottom_legal_position(current) == 0
+    }
+
+    pub fn clear_rows_and_shift(&mut self, rows: &[i32]) -> Vec<Entity> {
+        let mut entities: Vec<Entity> = Vec::new();
+
+        for y in rows {
+            for x in 0..BOARD_WIDTH {
+                if let Some(entity) = self.remove(ivec2(x, *y)) {
+                    entities.push(entity);
+                }
+            }
+        }
+
+        let mut cleared_rows_count = 0;
+
+        for y in 0..BOARD_HEIGHT {
+            if rows.contains(&y) {
+                cleared_rows_count += 1;
+                continue;
+            }
+
+            for x in 0..BOARD_WIDTH {
+                if let Some(entity) = self.remove(ivec2(x, y)) {
+                    self.set(ivec2(x, y - cleared_rows_count), entity);
+                }
+            }
+        }
+
+        entities
+    }
+
+    pub fn full_rows(&self) -> Vec<i32> {
+        (0..BOARD_HEIGHT)
+            .filter(|y| (0..BOARD_WIDTH).all(|x| self.get(ivec2(x, *y)).is_some()))
+            .collect()
+    }
+
+    pub fn occupied_blocks(&self) -> impl Iterator<Item = (IVec2, Entity)> {
+        self.cells.iter().enumerate().flat_map(|(x, column)| {
+            column
+                .iter()
+                .enumerate()
+                .filter_map(move |(y, maybe_block)| {
+                    maybe_block.map(|entity| (ivec2(x as i32, y as i32), entity))
+                })
+        })
+    }
+}
+
+fn sync_blocks_to_transform(
+    board: Res<Board>,
+    mut query: Query<&mut Transform, Without<ActiveBlock>>,
+) {
+    for (position, entity) in board.occupied_blocks() {
+        if let Ok(mut transform) = query.get_mut(entity) {
+            transform.translation = util::translate_position_to_grid(position);
         }
     }
 }

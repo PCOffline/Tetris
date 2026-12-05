@@ -27,7 +27,7 @@ pub enum Tetromino {
 }
 
 impl Tetromino {
-    pub fn shape(&self) -> PieceShape {
+    pub fn shape(self) -> PieceShape {
         match self {
             Self::I => PieceShape {
                 offsets: [
@@ -96,13 +96,13 @@ impl TryFrom<u8> for Tetromino {
 
     fn try_from(value: u8) -> std::prelude::v1::Result<Self, Self::Error> {
         match value {
-            x if x == Tetromino::I as u8 => Ok(Tetromino::I),
-            x if x == Tetromino::O as u8 => Ok(Tetromino::O),
-            x if x == Tetromino::T as u8 => Ok(Tetromino::T),
-            x if x == Tetromino::S as u8 => Ok(Tetromino::S),
-            x if x == Tetromino::Z as u8 => Ok(Tetromino::Z),
-            x if x == Tetromino::J as u8 => Ok(Tetromino::J),
-            x if x == Tetromino::L as u8 => Ok(Tetromino::L),
+            x if x == Self::I as u8 => Ok(Self::I),
+            x if x == Self::O as u8 => Ok(Self::O),
+            x if x == Self::T as u8 => Ok(Self::T),
+            x if x == Self::S as u8 => Ok(Self::S),
+            x if x == Self::Z as u8 => Ok(Self::Z),
+            x if x == Self::J as u8 => Ok(Self::J),
+            x if x == Self::L as u8 => Ok(Self::L),
             _ => Err(()),
         }
     }

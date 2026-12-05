@@ -1,14 +1,23 @@
-#![allow(unused)] // Debug Mode isn't always used, it's an opt-in module.
+#![allow(
+    unused,
+    reason = "Debug Mode isn't always used, it's an opt-in module."
+)]
+
+use std::range::RangeInclusive;
 
 use bevy::prelude::*;
 
 use crate::{
     features::{
         board::{self, Board},
-        piece,
+        piece::{self, ActivePiece},
         tetromino::{TETROMINOES, Tetromino},
     },
-    global::{components::Block, resources::DebugConfig, util},
+    global::{
+        components::{Block, Position},
+        resources::DebugConfig,
+        util,
+    },
 };
 
 #[derive(Resource)]
@@ -64,7 +73,11 @@ fn spawn_rotation_map(mut commands: Commands, tetromino: Tetromino, board: &Boar
             ),
         ));
 
-        piece::spawn_piece(&mut commands, tetromino, anchor, rotation as usize, board);
+        let active_piece = ActivePiece::new(tetromino)
+            .with_anchor(anchor)
+            .with_rotation(rotation as usize);
+
+        piece::spawn_piece(&mut commands, &active_piece);
     }
 }
 

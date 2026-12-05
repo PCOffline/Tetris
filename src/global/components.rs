@@ -2,10 +2,10 @@ use bevy::prelude::*;
 use std::ops::{Deref, DerefMut};
 
 #[derive(Component)]
-pub struct ActivePiece;
+pub struct Position(pub IVec2);
 
 #[derive(Component)]
-pub struct Position(pub IVec2);
+pub struct ActiveBlock;
 
 impl Position {
     pub fn shift(&mut self, delta: IVec2) {
@@ -29,7 +29,7 @@ impl DerefMut for Position {
 
 impl From<IVec2> for Position {
     fn from(value: IVec2) -> Self {
-        Position(value)
+        Self(value)
     }
 }
 

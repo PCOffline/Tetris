@@ -1185,43 +1185,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "bevy_prng"
-version = "0.14.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6c7f82969910be95e576a6a5c851d476302890a23274619d918b01c407ce4e94"
-dependencies = [
- "bevy_ecs",
- "bevy_reflect",
- "chacha20",
- "getrandom 0.4.3",
- "rand_core 0.10.1",
- "rand_core 0.9.5",
- "rand_pcg",
- "rand_xoshiro",
- "serde",
- "wyrand",
-]
-
-[[package]]
 name = "bevy_ptr"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c7a9329e8dc4e01ced480eeec4902e6d7cb56e56ec37f6fbc4323e5c937290a7"
-
-[[package]]
-name = "bevy_rand"
-version = "0.14.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "526ba09324b96fb64f275a0cb4f6112d36b6c916ce2f14e38d5a8739dd2ac7f9"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_prng",
- "bevy_reflect",
- "getrandom 0.4.3",
- "rand_core 0.10.1",
- "rand_core 0.9.5",
-]
 
 [[package]]
 name = "bevy_reflect"
@@ -4105,26 +4072,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rand_pcg"
-version = "0.10.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb95882a1e14462c69aea9984bb261293ccfe6022ef8de0eda18bd5afb0052df"
-dependencies = [
- "rand_core 0.10.1",
- "serde",
-]
-
-[[package]]
-name = "rand_xoshiro"
-version = "0.8.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "905ba3ffb2d41441ed3382287a8c9d7cde1bdf49c33db808956e9f01ebb13436"
-dependencies = [
- "rand_core 0.10.1",
- "serde",
-]
-
-[[package]]
 name = "range-alloc"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4670,8 +4617,6 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy_ecs",
- "bevy_prng",
- "bevy_rand",
  "log",
  "rand 0.10.4",
  "rand_core 0.10.1",
@@ -5918,16 +5863,6 @@ name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
-
-[[package]]
-name = "wyrand"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5484c3d24f0e2e117d30bce6f8792e193be33e2b6e0b3f8945ccf265c56c6da"
-dependencies = [
- "rand_core 0.10.1",
- "serde",
-]
 
 [[package]]
 name = "x11-dl"

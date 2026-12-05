@@ -56,6 +56,6 @@ fn toggle_pause_on_keyboard_input(
         match **paused_state {
             IsPaused::Paused => next_paused_state.set(IsPaused::Unpaused),
             IsPaused::Unpaused => next_paused_state.set(IsPaused::Paused),
-        };
+        }
     }
 }
