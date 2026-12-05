@@ -8,7 +8,7 @@ use crate::{
 #[derive(Resource, Debug)]
 pub struct Clearing {
     pub timer: Timer,
-    pub x_indexes: Vec<i32>,
+    pub y_indexes: Vec<i32>,
 }
 
 pub fn animate_clearing_row(
@@ -25,9 +25,9 @@ pub fn animate_clearing_row(
 
     let alpha = 1.0 - clearing.timer.fraction();
 
-    for x in &clearing.x_indexes {
-        for y in 0..BOARD_WIDTH {
-            if let Some(entity) = board.get(ivec2(y, *x))
+    for y in &clearing.y_indexes {
+        for x in 0..BOARD_WIDTH {
+            if let Some(entity) = board.get(ivec2(x, *y))
                 && let Ok(mut sprite) = query.get_mut(entity)
             {
                 sprite.color.set_alpha(alpha);
@@ -46,7 +46,7 @@ pub fn delete_filled_row(
         return;
     }
 
-    let entities = board.clear_rows_and_shift(&clearing.x_indexes);
+    let entities = board.clear_rows_and_shift(&clearing.y_indexes);
 
     for entity in entities {
         commands.entity(entity).despawn();

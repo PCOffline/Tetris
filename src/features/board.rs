@@ -158,3 +158,19 @@ fn sync_blocks_to_position(board: Res<Board>, mut query: Query<&mut Position>) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn empty_board() {
+        let mut cells = vec![];
+
+        for x in 0..BOARD_HEIGHT {
+            for y in 0..BOARD_WIDTH {}
+        }
+    }
+
+    #[test]
+    fn empty_board_has_no_full_rows() {}
+}
