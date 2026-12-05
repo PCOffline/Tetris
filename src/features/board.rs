@@ -164,7 +164,7 @@ mod tests {
     use super::*;
 
     fn entity(x: i32, y: i32) -> Entity {
-        Entity::from_raw_u32((x * BOARD_WIDTH + y * BOARD_HEIGHT).unsigned_abs())
+        Entity::from_raw_u32((y * BOARD_WIDTH + x).unsigned_abs())
             .expect("Entity should generate properly")
     }
 
