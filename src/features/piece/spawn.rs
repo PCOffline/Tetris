@@ -1,5 +1,9 @@
 use crate::{
-    features::{board::Board, piece::active::ActivePiece, tetromino::TETROMINOES},
+    features::{
+        board::Board,
+        piece::{active::ActivePiece, fall::GravityTimer},
+        tetromino::TETROMINOES,
+    },
     global::{
         components::{ActiveBlock, Block, Position},
         constants::PADDING_SIZE,
@@ -36,6 +40,7 @@ pub fn spawn_next_piece(
     mut play_state: ResMut<NextState<PlayState>>,
     mut game_state: ResMut<NextState<GameState>>,
     board: Res<Board>,
+    mut gravity_timer: ResMut<GravityTimer>,
 ) {
     let tetromino = TETROMINOES
         .choose(&mut rand::rng())
@@ -48,6 +53,7 @@ pub fn spawn_next_piece(
             commands.entity(entity).insert(ActiveBlock);
         }
 
+        gravity_timer.reset();
         play_state.set(PlayState::Falling);
         commands.insert_resource(active_piece);
     } else {
