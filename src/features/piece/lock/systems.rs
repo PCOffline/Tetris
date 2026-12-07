@@ -3,16 +3,13 @@ use bevy::prelude::*;
 use crate::{
     features::{
         board::Board,
-        piece::{active::ActivePiece, clear::Clearing},
+        piece::{active::ActivePiece, clear::Clearing, lock::LockTimer},
     },
     global::{components::ActiveBlock, states::PlayState},
 };
 
 #[derive(Message)]
 pub struct PieceLocked;
-
-#[derive(Resource, Deref, DerefMut)]
-pub struct LockTimer(pub Timer);
 
 pub fn lock_active_piece_on_bottom_collision(
     mut commands: Commands,
@@ -26,7 +23,7 @@ pub fn lock_active_piece_on_bottom_collision(
     let piece_positions: Vec<IVec2> = active_piece.positions();
 
     if !board.is_at_bottom(&piece_positions) {
-        lock_timer.reset();
+        lock_timer.reset(false);
         return;
     }
 
@@ -55,7 +52,7 @@ pub fn resolve_state_after_lock(
     mut play_state: ResMut<NextState<PlayState>>,
     mut lock_timer: ResMut<LockTimer>,
 ) {
-    lock_timer.reset();
+    lock_timer.reset(false);
     let full_row_index = board.full_rows();
 
     if full_row_index.is_empty() {

@@ -43,12 +43,12 @@ pub fn move_piece(
             }
             Movement::Right => {
                 if active_piece.try_shift(&board, IVec2::X) {
-                    lock_timer.reset();
+                    lock_timer.reset(board.is_at_bottom(&active_piece.positions()));
                 }
             }
             Movement::Left => {
                 if active_piece.try_shift(&board, IVec2::NEG_X) {
-                    lock_timer.reset();
+                    lock_timer.reset(board.is_at_bottom(&active_piece.positions()));
                 }
             }
             Movement::HardDrop => {
@@ -65,6 +65,6 @@ pub fn rotate_piece(
     mut lock_timer: ResMut<LockTimer>,
 ) {
     if active_piece.try_rotate(&board) {
-        lock_timer.reset();
+        lock_timer.reset(board.is_at_bottom(&active_piece.positions()));
     }
 }

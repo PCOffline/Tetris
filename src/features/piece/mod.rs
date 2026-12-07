@@ -13,7 +13,7 @@ impl Plugin for PiecePlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(GhostPlugin)
             .insert_resource(GravityTimer(Timer::from_seconds(0.5, TimerMode::Repeating)))
-            .insert_resource(LockTimer(Timer::from_seconds(0.5, TimerMode::Once)))
+            .insert_resource(LockTimer::default())
             .add_message::<PieceLocked>()
             .add_message::<MovePiece>()
             .add_message::<RotatePiece>()
