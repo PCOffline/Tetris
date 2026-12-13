@@ -23,7 +23,7 @@ pub fn lock_active_piece_on_bottom_collision(
     let piece_positions: Vec<IVec2> = active_piece.positions();
 
     if !board.is_at_bottom(&piece_positions) {
-        lock_timer.reset(false);
+        lock_timer.on_piece_moved(false);
         return;
     }
 
@@ -52,7 +52,7 @@ pub fn resolve_state_after_lock(
     mut play_state: ResMut<NextState<PlayState>>,
     mut lock_timer: ResMut<LockTimer>,
 ) {
-    lock_timer.reset(false);
+    lock_timer.on_new_piece();
     let full_row_index = board.full_rows();
 
     if full_row_index.is_empty() {
