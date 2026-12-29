@@ -3,7 +3,10 @@ use bevy::prelude::*;
 use crate::{
     features::{board::Board, piece::active::ActivePiece},
     global::{
-        components::Position, constants::PADDING_SIZE, sets::PieceMovementSet, states::PlayState,
+        components::Position,
+        constants::PADDING_SIZE,
+        sets::{LockSet, PieceMovementSet},
+        states::PlayState,
         util,
     },
 };
@@ -16,6 +19,7 @@ impl Plugin for GhostPlugin {
             Update,
             update_ghost
                 .after(PieceMovementSet)
+                .after(LockSet)
                 .run_if(in_state(PlayState::Falling)),
         )
         .add_systems(OnExit(PlayState::Falling), despawn_ghost_pieces)

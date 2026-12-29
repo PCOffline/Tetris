@@ -97,4 +97,4 @@
 - [x] Module privacy and invariants
 - [ ] Plugin design
 - [x] Rust naming conventions
-- [ ] Unit testing game logic
+- [x] Unit testing game logic

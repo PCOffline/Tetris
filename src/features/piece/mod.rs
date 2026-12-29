@@ -27,8 +27,11 @@ impl Plugin for PiecePlugin {
                         )
                             .in_set(PieceMovementSet),
                         active::sync_active_piece_positions,
-                        lock::lock_active_piece_on_bottom_collision,
-                        lock::resolve_state_after_lock.run_if(on_message::<PieceLocked>),
+                        (
+                            lock::lock_active_piece_on_bottom_collision,
+                            lock::resolve_state_after_lock.run_if(on_message::<PieceLocked>),
+                        )
+                            .in_set(LockSet),
                     )
                         .chain()
                         .run_if(in_state(PlayState::Falling)),
@@ -67,7 +70,7 @@ use crate::{
     global::{
         messages::{MovePiece, RotatePiece},
         resources::DebugConfig,
-        sets::PieceMovementSet,
+        sets::{LockSet, PieceMovementSet},
         states::{IsPaused, PlayState},
     },
 };
