@@ -4,7 +4,6 @@ use crate::features::board::BoardPlugin;
 // use crate::features::debug::{DebugMode, DebugPlugin};
 use crate::features::input::InputPlugin;
 use crate::features::piece::PiecePlugin;
-// use crate::features::piece::ghost::GhostPlugin;
 use crate::global::components::Position;
 use crate::global::constants::{BOARD_HEIGHT, BOARD_WIDTH};
 use crate::global::states::{GameState, IsPaused, PlayState};
