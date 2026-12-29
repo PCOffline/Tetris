@@ -11,8 +11,7 @@ pub struct PiecePlugin;
 
 impl Plugin for PiecePlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(GhostPlugin)
-            .insert_resource(GravityTimer(Timer::from_seconds(0.5, TimerMode::Repeating)))
+        app.insert_resource(GravityTimer(Timer::from_seconds(0.5, TimerMode::Repeating)))
             .insert_resource(LockTimer::default())
             .add_message::<PieceLocked>()
             .add_message::<MovePiece>()
@@ -45,6 +44,7 @@ impl Plugin for PiecePlugin {
 
         let debug_config = app.world().get_resource::<DebugConfig>();
         let gravity = debug_config.is_none_or(|config| config.gravity);
+        let ghost = debug_config.is_none();
         // let auto_start = debug_config.is_none_or(|config| config.auto_start);
 
         if gravity {
@@ -54,6 +54,10 @@ impl Plugin for PiecePlugin {
                     .run_if(in_state(PlayState::Falling))
                     .run_if(in_state(IsPaused::Unpaused)),
             );
+        }
+
+        if ghost {
+            app.add_plugins(GhostPlugin);
         }
     }
 }
